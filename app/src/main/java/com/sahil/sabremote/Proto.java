@@ -53,20 +53,20 @@ final class Proto {
         long v = 0;
         for (int shift = 0; shift < 64; shift += 7) {
             int b = in.read();
-            if (b < 0) throw new EOFException("Connection band");
+            if (b < 0) throw new EOFException("Connection closed");
             v |= (long) (b & 0x7F) << shift;
             if ((b & 0x80) == 0) return v;
         }
-        throw new IOException("Galat data");
+        throw new IOException("Invalid data");
     }
 
     static byte[] readFrame(InputStream in) throws IOException {
         long n = readVarint(in);
-        if (n < 0 || n > 1 << 20) throw new IOException("Galat data");
+        if (n < 0 || n > 1 << 20) throw new IOException("Invalid data");
         byte[] data = new byte[(int) n];
         for (int off = 0; off < n; ) {
             int r = in.read(data, off, (int) n - off);
-            if (r < 0) throw new EOFException("Connection band");
+            if (r < 0) throw new EOFException("Connection closed");
             off += r;
         }
         return data;
@@ -83,7 +83,7 @@ final class Proto {
             else if (wire == 2) map.put(field, readFrame(in));
             else if (wire == 5) in.skip(4);
             else if (wire == 1) in.skip(8);
-            else throw new IOException("Galat data");
+            else throw new IOException("Invalid data");
         }
         return map;
     }

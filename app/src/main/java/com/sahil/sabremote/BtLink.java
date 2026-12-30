@@ -37,7 +37,7 @@ final class BtLink implements Link {
     private BluetoothHidDevice hid;
     private BluetoothDevice host;
     private boolean opening;
-    private String status = "Bluetooth shuru ho raha hai...";
+    private String status = "Starting Bluetooth...";
     Runnable listener;
 
     private static byte[] bytes(int... v) {
@@ -59,8 +59,8 @@ final class BtLink implements Link {
         app = context.getApplicationContext();
         BluetoothManager m = (BluetoothManager) app.getSystemService(Context.BLUETOOTH_SERVICE);
         adapter = m == null ? null : m.getAdapter();
-        if (adapter == null) { set("Is phone mein Bluetooth nahi hai"); return; }
-        if (!adapter.isEnabled()) { set("Bluetooth ON karke screen dobara kholein"); return; }
+        if (adapter == null) { set("This phone has no Bluetooth"); return; }
+        if (!adapter.isEnabled()) { set("Turn Bluetooth on and reopen this screen"); return; }
         if (hid != null || opening) { set(status); return; }
         opening = adapter.getProfileProxy(app, new BluetoothProfile.ServiceListener() {
             public void onServiceConnected(int profile, BluetoothProfile proxy) {
@@ -71,10 +71,10 @@ final class BtLink implements Link {
             public void onServiceDisconnected(int profile) {
                 hid = null;
                 host = null;
-                set("Bluetooth service band ho gayi");
+                set("Bluetooth service stopped");
             }
         }, BluetoothProfile.HID_DEVICE);
-        if (!opening) set("Yeh phone Bluetooth remote support nahi karta");
+        if (!opening) set("This phone does not support Bluetooth remote");
     }
 
     private void register() {
@@ -83,7 +83,7 @@ final class BtLink implements Link {
         hid.registerApp(sdp, null, null, app.getMainExecutor(), new BluetoothHidDevice.Callback() {
             @Override
             public void onAppStatusChanged(BluetoothDevice device, boolean registered) {
-                set(registered ? "Taiyar hai. TV jodein ya paired TV chunein" : "Remote register nahi hua");
+                set(registered ? "Ready. Pair a new TV or choose a paired one" : "Could not register the remote");
             }
             @Override
             public void onConnectionStateChanged(BluetoothDevice device, int state) {
@@ -91,7 +91,7 @@ final class BtLink implements Link {
                     host = device;
                     set("Connected: " + device.getName());
                 } else if (state == BluetoothProfile.STATE_CONNECTING) {
-                    set("Connect ho raha hai...");
+                    set("Connecting...");
                 } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
                     if (device.equals(host)) host = null;
                     set("Disconnected");
@@ -115,12 +115,12 @@ final class BtLink implements Link {
         host = null;
     }
 
-    public String title() { return host == null ? "Bluetooth (connect nahi)" : "Bluetooth: " + host.getName(); }
+    public String title() { return host == null ? "Bluetooth (not connected)" : "Bluetooth: " + host.getName(); }
 
     public boolean has(Key k) { return k.hidReport != 0; }
 
     public void send(Key k) {
-        if (hid == null || host == null) { Ui.toast(app, "Pehle TV connect karein"); return; }
+        if (hid == null || host == null) { Ui.toast(app, "Connect to a TV first"); return; }
         if (k.hidReport == 1) {
             hid.sendReport(host, 1, bytes(0, 0, k.hid, 0, 0, 0, 0, 0));
             release(1, 8);

@@ -34,12 +34,12 @@ public class TvSearchActivity extends Activity {
         WifiLink.INSTANCE.init(this);
         nsd = (NsdManager) getSystemService(Context.NSD_SERVICE);
         LinearLayout root = Ui.page(this);
-        Ui.text(root, "Android TV dhoondein", 24);
+        Ui.text(root, "Find Android TV", 24);
         status = Ui.text(root, "", 14);
         list = Ui.column(this);
         root.addView(list);
-        Ui.add(root, Ui.button(this, "\u21BB Dobara search", Ui.KEY, () -> { stop(); search(); }));
-        Ui.add(root, Ui.button(this, "IP address se jodein", Ui.KEY, this::manual));
+        Ui.add(root, Ui.button(this, "\u21BB Search again", Ui.KEY, () -> { stop(); search(); }));
+        Ui.add(root, Ui.button(this, "Connect by IP address", Ui.KEY, this::manual));
     }
 
     @Override
@@ -58,9 +58,9 @@ public class TvSearchActivity extends Activity {
         found.clear();
         queue.clear();
         list.removeAllViews();
-        status.setText("Search ho raha hai... phone aur TV ek hi Wi-Fi par hon");
+        status.setText("Searching... phone and TV must be on the same Wi-Fi");
         discovery = new NsdManager.DiscoveryListener() {
-            public void onStartDiscoveryFailed(String t, int e) { main.post(() -> status.setText("Search shuru nahi hui (" + e + ")")); }
+            public void onStartDiscoveryFailed(String t, int e) { main.post(() -> status.setText("Could not start search (" + e + ")")); }
             public void onStopDiscoveryFailed(String t, int e) { }
             public void onDiscoveryStarted(String t) { }
             public void onDiscoveryStopped(String t) { }
@@ -96,12 +96,12 @@ public class TvSearchActivity extends Activity {
     }
 
     private void addTv(String host, String name) {
-        status.setText("TV mil gaya - Connect dabayein");
+        status.setText("TV found - tap Connect");
         Ui.add(list, Ui.button(this, name + "\n" + host + "   \u2022   Connect", Ui.ACCENT, () -> connect(host, name)));
     }
 
     private void connect(String host, String name) {
-        status.setText("Connect ho raha hai...");
+        status.setText("Connecting...");
         if (!WifiLink.INSTANCE.isPaired(host)) {
             pair(host, name);
             return;
@@ -110,10 +110,10 @@ public class TvSearchActivity extends Activity {
             if (isFinishing() || isDestroyed()) return;
             if (err == null) openRemote();
             else {
-                status.setText("Connect nahi hua: " + err);
-                new AlertDialog.Builder(this).setMessage("Dobara pair karein?")
-                        .setPositiveButton("Haan", (d, w) -> pair(host, name))
-                        .setNegativeButton("Nahi", null).show();
+                status.setText("Connection failed: " + err);
+                new AlertDialog.Builder(this).setMessage("Pair again?")
+                        .setPositiveButton("Yes", (d, w) -> pair(host, name))
+                        .setNegativeButton("No", null).show();
             }
         });
     }
@@ -125,7 +125,7 @@ public class TvSearchActivity extends Activity {
             code.setSingleLine(true);
             code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
             new AlertDialog.Builder(this)
-                    .setTitle("TV par jo code dikha, woh likhein")
+                    .setTitle("Enter the code shown on the TV")
                     .setView(code)
                     .setCancelable(false)
                     .setPositiveButton("Pair", (d, w) -> answer.accept(code.getText().toString()))
@@ -136,7 +136,7 @@ public class TvSearchActivity extends Activity {
             if (err != null) status.setText("Pairing fail: " + err);
             else WifiLink.INSTANCE.connect(host, name, e -> {
                 if (isFinishing() || isDestroyed()) return;
-                if (e == null) openRemote(); else status.setText("Connect nahi hua: " + e);
+                if (e == null) openRemote(); else status.setText("Connection failed: " + e);
             });
         });
     }
@@ -145,7 +145,7 @@ public class TvSearchActivity extends Activity {
         EditText ip = new EditText(this);
         ip.setHint("192.168.1.20");
         ip.setSingleLine(true);
-        new AlertDialog.Builder(this).setTitle("TV ka IP address").setView(ip)
+        new AlertDialog.Builder(this).setTitle("TV IP address").setView(ip)
                 .setPositiveButton("Connect", (d, w) -> {
                     String host = ip.getText().toString().trim();
                     if (!host.isEmpty()) connect(host, "Android TV");

@@ -140,16 +140,16 @@ public class RemoteActivity extends Activity {
                 key("C", Key.GREEN, Ui.GREEN), key("D", Key.BLUE, Ui.BLUE));
         if (link == WifiLink.INSTANCE) {
             EditText input = new EditText(this);
-            input.setHint("TV par likhne ke liye");
+            input.setHint("Type text for the TV");
             input.setSingleLine(true);
             input.setTextColor(0xFFFFFFFF);
             input.setHintTextColor(0xFF888888);
             body.addView(input);
-            Ui.add(body, Ui.button(this, "Bhejein", Ui.ACCENT,
+            Ui.add(body, Ui.button(this, "Send", Ui.ACCENT,
                     () -> WifiLink.INSTANCE.sendText(input.getText().toString())));
         }
         if (link instanceof IrLink) {
-            Ui.text(body, "Is remote ke saare button", 15);
+            Ui.text(body, "All buttons of this remote", 15);
             JSONArray keys = IrLink.selected.optJSONArray("keys");
             ConsumerIrManager ir = (ConsumerIrManager) getSystemService(CONSUMER_IR_SERVICE);
             for (int i = 0; i < keys.length(); i += 3) {
@@ -164,17 +164,17 @@ public class RemoteActivity extends Activity {
     }
 
     private void mirroring(LinearLayout body) {
-        Ui.text(body, "Phone ki screen TV par dikhane ke liye phone ki Cast setting khulegi. "
-                + "Phone aur TV ek hi Wi-Fi par rakhein.", 16);
-        Ui.add(body, Ui.button(this, "Screen Mirroring shuru karein", Ui.ACCENT, () -> {
+        Ui.text(body, "This opens your phone's Cast setting to show its screen on the TV. "
+                + "Keep the phone and TV on the same Wi-Fi.", 16);
+        Ui.add(body, Ui.button(this, "Start Screen Mirroring", Ui.ACCENT, () -> {
             try {
                 startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));
             } catch (ActivityNotFoundException | SecurityException e) {
                 try {
                     startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS));
-                    Ui.toast(this, "Yahan Cast / Wireless display dhoondein");
+                    Ui.toast(this, "Look for Cast / Wireless display here");
                 } catch (ActivityNotFoundException e2) {
-                    Ui.toast(this, "Is phone mein Cast setting nahi mili");
+                    Ui.toast(this, "No Cast setting found on this phone");
                 }
             }
         }));
@@ -192,12 +192,12 @@ public class RemoteActivity extends Activity {
 
     private void settings(LinearLayout body) {
         toggle(body, "Button vibration", "vibrate", true);
-        toggle(body, "Screen on rakhein", "awake", false);
-        Ui.add(body, Ui.button(this, "Android TV dhoondein (Wi-Fi)", Ui.KEY,
+        toggle(body, "Keep screen on", "awake", false);
+        Ui.add(body, Ui.button(this, "Find Android TV (Wi-Fi)", Ui.KEY,
                 () -> startActivity(new Intent(this, TvSearchActivity.class))));
-        Ui.add(body, Ui.button(this, "Bluetooth se jodein", Ui.KEY,
+        Ui.add(body, Ui.button(this, "Connect via Bluetooth", Ui.KEY,
                 () -> startActivity(new Intent(this, BtActivity.class))));
-        Ui.add(body, Ui.button(this, "Home / brand badlein", Ui.KEY, () -> startActivity(
+        Ui.add(body, Ui.button(this, "Home / change brand", Ui.KEY, () -> startActivity(
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))));
     }
 }

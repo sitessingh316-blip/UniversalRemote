@@ -92,13 +92,13 @@ public class MainActivity extends Activity {
     // ---------- IR ----------
     private void send(int freq, int[] pattern) {
         if (ir == null || !ir.hasIrEmitter()) {
-            toast("Is phone mein IR blaster nahi mila");
+            toast("No IR blaster found on this phone");
             return;
         }
         try {
             ir.transmit(freq, pattern);
         } catch (Exception e) {
-            toast("Signal nahi gaya: " + e.getMessage());
+            toast("Signal not sent: " + e.getMessage());
         }
     }
 
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < pattern.length; i++) pattern[i] = p.getInt(i);
             send(key.getInt(1), pattern);
         } catch (JSONException e) {
-            toast("Code kharab hai");
+            toast("Invalid code");
         }
     }
 
@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
             remotes = new JSONArray(out.toString("UTF-8"));
         } catch (IOException | JSONException e) {
             remotes = new JSONArray();
-            toast("Codes load nahi hue");
+            toast("Could not load codes");
         }
     }
 
@@ -221,18 +221,18 @@ public class MainActivity extends Activity {
         bt.setMinHeight(dp(110));
         bt.setTextSize(22);
         full(bt);
-        if (ir == null || !ir.hasIrEmitter()) text("Is phone mein IR blaster detect nahi hua", 14);
+        if (ir == null || !ir.hasIrEmitter()) text("No IR blaster detected on this phone", 14);
     }
 
     private void showBrands() {
         screen = BRANDS;
         page(type.equals("tv") ? "TV" : type.equals("dth") ? "DTH" : "AC");
-        full(button("Auto Search (brand pata nahi)", GREEN, v -> startScan()));
-        if (type.equals("ac")) full(button("Temperature wala AC remote (Coolix/Midea)", BLUE, v -> showCoolix()));
+        full(button("Auto Search (brand unknown)", GREEN, v -> startScan()));
+        if (type.equals("ac")) full(button("AC remote with temperature (Coolix/Midea)", BLUE, v -> showCoolix()));
         String last = prefs.getString("last_" + type, null);
 
         EditText search = new EditText(this);
-        search.setHint("Brand search karein");
+        search.setHint("Search brand");
         search.setSingleLine(true);
         search.setTextColor(Color.WHITE);
         search.setHintTextColor(Color.GRAY);
@@ -246,7 +246,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < remotes.length(); i++) {
             if (label(i).equals(last)) {
                 final int idx = i;
-                root.addView(button("Pichla: " + last, RED, v -> showRemote(idx)), 2);
+                root.addView(button("Last used: " + last, RED, v -> showRemote(idx)), 2);
             }
             String brand = remotes.optJSONObject(i).optString("brand");
             brands.computeIfAbsent(brand, k -> new ArrayList<>()).add(i);
@@ -275,7 +275,7 @@ public class MainActivity extends Activity {
     private void pickModel(String brand, List<Integer> ids) {
         screen = REMOTE;
         page(brand);
-        text("Ek ek model try karein", 14);
+        text("Try each model one by one", 14);
         for (int i : ids) full(button(remotes.optJSONObject(i).optString("model"), GREY, v -> showRemote(i)));
     }
 
@@ -316,8 +316,8 @@ public class MainActivity extends Activity {
     private void startScan() {
         screen = SCAN;
         page("Auto Search");
-        text(type.equals("ac") ? "Pehle AC chalu karein. Phone AC ki taraf rakhein. AC band hote hi STOP dabayein."
-                : "Phone device ki taraf rakhein. TV/box band ya chalu hote hi STOP dabayein.", 15);
+        text(type.equals("ac") ? "Turn the AC on first. Point the phone at it. Tap STOP as soon as it turns off."
+                : "Point the phone at the device. Tap STOP as soon as the TV/box turns on or off.", 15);
         scanList.clear();
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < remotes.length(); i++) {
@@ -326,19 +326,19 @@ public class MainActivity extends Activity {
         }
         scanPos = -1;
         scanText = text("0 / " + scanList.size(), 20);
-        Button stop = button("STOP - device ne react kiya", RED, v -> pauseScan());
+        Button stop = button("STOP - device reacted", RED, v -> pauseScan());
         stop.setMinHeight(dp(120));
         full(stop);
         List<Button> nav = new ArrayList<>();
-        nav.add(button("Pichla code", GREY, v -> { pauseScan(); step(-1); }));
-        nav.add(button("Agla code", GREY, v -> { pauseScan(); step(1); }));
+        nav.add(button("Previous code", GREY, v -> { pauseScan(); step(-1); }));
+        nav.add(button("Next code", GREY, v -> { pauseScan(); step(1); }));
         row(nav, 2);
-        full(button("Auto shuru / jaari rakhein", BLUE, v -> {
+        full(button("Start / resume auto", BLUE, v -> {
             handler.removeCallbacksAndMessages(null);
             scanning = true;
             tick();
         }));
-        full(button("Yahi sahi hai - remote kholo", GREEN, v -> {
+        full(button("This one works - open remote", GREEN, v -> {
             if (scanPos < 0) return;
             pauseScan();
             showRemote(scanList.get(scanPos));
@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
         if (!scanning) return;
         if (scanPos >= scanList.size() - 1) {
             scanning = false;
-            toast("Saare code try ho gaye");
+            toast("All codes tried");
             return;
         }
         step(1);

@@ -42,13 +42,13 @@ final class IrLink implements Link {
 
     public void send(Key k) {
         JSONArray key = find(k);
-        if (key == null) Ui.toast(context, "Is remote mein yeh button nahi hai");
+        if (key == null) Ui.toast(context, "This remote does not have this button");
         else transmit(context, ir, key);
     }
 
     static void transmit(Context c, ConsumerIrManager ir, JSONArray key) {
         if (ir == null || !ir.hasIrEmitter()) {
-            Ui.toast(c, "Is phone mein IR blaster nahi mila");
+            Ui.toast(c, "No IR blaster found on this phone");
             return;
         }
         try {
@@ -57,7 +57,7 @@ final class IrLink implements Link {
             for (int i = 0; i < pattern.length; i++) pattern[i] = p.getInt(i);
             ir.transmit(key.getInt(1), pattern);
         } catch (Exception e) {
-            Ui.toast(c, "Signal nahi gaya: " + e.getMessage());
+            Ui.toast(c, "Signal not sent: " + e.getMessage());
         }
     }
 }

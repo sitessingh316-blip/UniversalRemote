@@ -26,12 +26,12 @@ public class BtActivity extends Activity {
         LinearLayout root = Ui.page(this);
         Ui.text(root, "Bluetooth Remote", 24);
         status = Ui.text(root, "", 17);
-        Ui.add(root, Ui.button(this, "Naya TV jodein", Ui.GREEN, this::pair));
-        Ui.add(root, Ui.button(this, "Paired TV chunein", Ui.BLUE, this::choose));
-        Ui.add(root, Ui.button(this, "Remote kholein", Ui.ACCENT,
+        Ui.add(root, Ui.button(this, "Pair new TV", Ui.GREEN, this::pair));
+        Ui.add(root, Ui.button(this, "Choose paired TV", Ui.BLUE, this::choose));
+        Ui.add(root, Ui.button(this, "Open remote", Ui.ACCENT,
                 () -> startActivity(new Intent(this, RemoteActivity.class).putExtra("mode", "bt"))));
         if (Build.VERSION.SDK_INT < 28) {
-            status.setText("Bluetooth mode ke liye Android 9 ya naya chahiye");
+            status.setText("Bluetooth mode needs Android 9 or newer");
         } else if (Build.VERSION.SDK_INT >= 31
                 && (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
                 || checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED)) {
@@ -45,7 +45,7 @@ public class BtActivity extends Activity {
         allowed = results.length == 2 && results[0] == PackageManager.PERMISSION_GRANTED
                 && results[1] == PackageManager.PERMISSION_GRANTED;
         if (allowed) begin();
-        else status.setText("Nearby devices permission allow karein");
+        else status.setText("Please allow the Nearby devices permission");
     }
 
     private void begin() {
@@ -76,12 +76,12 @@ public class BtActivity extends Activity {
         if (!allowed) return;
         List<BluetoothDevice> devices = BtLink.INSTANCE.bonded();
         if (devices.isEmpty()) {
-            Ui.toast(this, "Koi paired device nahi. Pehle 'Naya TV jodein'");
+            Ui.toast(this, "No paired devices. Tap 'Pair new TV' first");
             return;
         }
         String[] names = new String[devices.size()];
         for (int i = 0; i < names.length; i++) names[i] = devices.get(i).getName();
-        new AlertDialog.Builder(this).setTitle("TV chunein")
+        new AlertDialog.Builder(this).setTitle("Choose TV")
                 .setItems(names, (d, i) -> BtLink.INSTANCE.connect(devices.get(i)))
                 .show();
     }

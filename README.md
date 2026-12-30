@@ -1,6 +1,6 @@
 # Sab Remote
-IR blaster wale phone ke liye TV, DTH aur AC remote.
+TV, DTH and AC remote for phones with an IR blaster, plus Wi-Fi (Android TV) and Bluetooth modes.
 
-APK: Releases page -> SabRemote.apk (har push par GitHub Actions banata hai).
+APK: see the Releases page (built by GitHub Actions on every push).
 
-IR codes: Flipper-IRDB (CC0). Dobara banane ke liye: `python3 -I tools/build_codes.py <Flipper-IRDB> app/src/main/assets`
+IR codes: Flipper-IRDB (CC0). Regenerate with: `python3 -I tools/build_codes.py <Flipper-IRDB> app/src/main/assets`

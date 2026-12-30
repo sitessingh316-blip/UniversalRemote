@@ -102,7 +102,7 @@ final class WifiLink implements Link {
             public void checkServerTrusted(X509Certificate[] c, String a) throws CertificateException {
                 try {
                     if (pinned != null && !pinned.equals(fingerprint(c[0])))
-                        throw new CertificateException("TV badal gaya, dobara pair karein");
+                        throw new CertificateException("TV has changed, please pair again");
                 } catch (CertificateException e) {
                     throw e;
                 } catch (Exception e) {
@@ -138,7 +138,7 @@ final class WifiLink implements Link {
     private static Map<Integer, Object> expect(SSLSocket s, int field) throws IOException {
         Map<Integer, Object> m = Proto.parse(Proto.readFrame(s.getInputStream()));
         if (!Long.valueOf(200).equals(m.get(2)) || !m.containsKey(field))
-            throw new IOException("TV ne pairing mana kar di (" + m.get(2) + ")");
+            throw new IOException("TV rejected pairing (" + m.get(2) + ")");
         return m;
     }
 
@@ -161,9 +161,9 @@ final class WifiLink implements Link {
                     catch (InterruptedException ignored) { }
                 }).start()));
                 String code = box.poll(90, java.util.concurrent.TimeUnit.SECONDS);
-                if (code == null || code.isEmpty()) throw new IOException("Code nahi daala gaya");
+                if (code == null || code.isEmpty()) throw new IOException("No code entered");
                 code = code.trim();
-                if (!code.matches("[0-9a-fA-F]{6}")) throw new IOException("Code 6 akshar ka hota hai");
+                if (!code.matches("[0-9a-fA-F]{6}")) throw new IOException("The code has 6 characters");
 
                 X509Certificate server = (X509Certificate) s.getSession().getPeerCertificates()[0];
                 RSAPublicKey mine = (RSAPublicKey) keyStore().getCertificate(ALIAS).getPublicKey();
@@ -177,7 +177,7 @@ final class WifiLink implements Link {
                         (byte) Integer.parseInt(code.substring(4, 6), 16)});
                 byte[] secret = h.digest();
                 if ((secret[0] & 0xFF) != Integer.parseInt(code.substring(0, 2), 16))
-                    throw new IOException("Code galat hai");
+                    throw new IOException("Wrong code");
                 outer().msg(40, new Proto().bytes(1, secret)).send(s.getOutputStream());
                 expect(s, 41);
                 app.getSharedPreferences("sabremote", 0).edit()
@@ -203,7 +203,7 @@ final class WifiLink implements Link {
             boolean reported = false;
             try {
                 String pin = app.getSharedPreferences("sabremote", 0).getString("cert_" + host, null);
-                if (pin == null) throw new IOException("Pehle pair karein");
+                if (pin == null) throw new IOException("Pair first");
                 s = open(host, 6466, pin);
                 socket = s;
                 while (socket == s) {
@@ -261,7 +261,7 @@ final class WifiLink implements Link {
         String host = app.getSharedPreferences("sabremote", 0).getString("tv_host", null);
         if (host != null)
             connect(host, app.getSharedPreferences("sabremote", 0).getString("tv_name", "Android TV"),
-                    err -> { if (err != null) Ui.toast(app, "TV connect nahi hua: " + err); });
+                    err -> { if (err != null) Ui.toast(app, "Could not connect to TV: " + err); });
     }
 
     void disconnect() {
@@ -284,13 +284,13 @@ final class WifiLink implements Link {
         });
     }
 
-    public String title() { return ready ? name : "Android TV (connect nahi)"; }
+    public String title() { return ready ? name : "Android TV (not connected)"; }
 
     public boolean has(Key k) { return true; }
 
     public void send(Key k) {
         if (!ready) {
-            Ui.toast(app, "TV se jud raha hai...");
+            Ui.toast(app, "Connecting to TV...");
             reconnect();
             return;
         }
@@ -298,7 +298,7 @@ final class WifiLink implements Link {
     }
 
     void sendText(String text) {
-        if (!ready) { Ui.toast(app, "Pehle TV connect karein"); return; }
+        if (!ready) { Ui.toast(app, "Connect to a TV first"); return; }
         if (text.isEmpty()) return;
         Proto object = new Proto().num(1, text.length()).num(2, text.length()).str(3, text);
         write(new Proto().msg(21, new Proto().num(1, imeCounter).num(2, fieldCounter)
