@@ -24,11 +24,11 @@ jobs:
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: SabRemote-apk
+          name: Remote-apk
           path: app/build/outputs/apk/debug/app-debug.apk
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk SabRemote.apk
-          gh release create "v2.2-${{ github.run_number }}" SabRemote.apk --title "Sab Remote ${{ github.run_number }}" --notes "TV, DTH, AC remote"
+          cp app/build/outputs/apk/debug/app-debug.apk Remote.apk
+          gh release create "v2.3-${{ github.run_number }}" Remote.apk --title "Remote ${{ github.run_number }}" --notes "TV, DTH, AC remote"

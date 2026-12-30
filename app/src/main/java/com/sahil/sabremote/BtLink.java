@@ -79,7 +79,7 @@ final class BtLink implements Link {
 
     private void register() {
         BluetoothHidDeviceAppSdpSettings sdp = new BluetoothHidDeviceAppSdpSettings(
-                "Sab Remote", "TV remote", "Sab Remote", BluetoothHidDevice.SUBCLASS1_COMBO, DESCRIPTOR);
+                "Remote", "TV remote", "Remote", BluetoothHidDevice.SUBCLASS1_COMBO, DESCRIPTOR);
         hid.registerApp(sdp, null, null, app.getMainExecutor(), new BluetoothHidDevice.Callback() {
             @Override
             public void onAppStatusChanged(BluetoothDevice device, boolean registered) {

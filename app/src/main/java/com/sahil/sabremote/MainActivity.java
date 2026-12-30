@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
     // ---------- screens ----------
     private void showHome() {
         screen = HOME;
-        page("Sab Remote");
+        page("Remote");
         String[][] items = {{"tv", "TV Remote"}, {"dth", "DTH / Set-top Box"}, {"ac", "AC Remote"}};
         for (String[] it : items) {
             Button b = button(it[1], BLUE, v -> { load(it[0]); showBrands(); });

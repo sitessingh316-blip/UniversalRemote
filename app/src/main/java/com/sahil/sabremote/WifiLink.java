@@ -147,7 +147,7 @@ final class WifiLink implements Link {
         new Thread(() -> {
             String error = null;
             try (SSLSocket s = open(host, 6467, null)) {
-                outer().msg(10, new Proto().str(1, "atvremote").str(2, "Sab Remote")).send(s.getOutputStream());
+                outer().msg(10, new Proto().str(1, "atvremote").str(2, "Remote")).send(s.getOutputStream());
                 expect(s, 11);
                 Proto hex = new Proto().num(1, 3).num(2, 6);
                 outer().msg(20, new Proto().msg(1, hex).num(3, 1)).send(s.getOutputStream());
