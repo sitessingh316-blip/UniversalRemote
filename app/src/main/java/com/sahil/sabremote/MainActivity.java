@@ -65,6 +65,15 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onDestroy() {
+        if (isFinishing()) {
+            if (android.os.Build.VERSION.SDK_INT >= 28) BtLink.INSTANCE.stop();
+            WifiLink.INSTANCE.disconnect();
+        }
+        super.onDestroy();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         scanning = false;
@@ -202,6 +211,11 @@ public class MainActivity extends Activity {
             b.setTextSize(22);
             full(b);
         }
+        Button wifi = button("Android TV (Wi-Fi)", GREEN,
+                v -> startActivity(new android.content.Intent(this, TvSearchActivity.class)));
+        wifi.setMinHeight(dp(110));
+        wifi.setTextSize(22);
+        full(wifi);
         Button bt = button("Smart TV (Bluetooth)", GREEN,
                 v -> startActivity(new android.content.Intent(this, BtActivity.class)));
         bt.setMinHeight(dp(110));
@@ -266,6 +280,12 @@ public class MainActivity extends Activity {
     }
 
     private void showRemote(int index) {
+        if (!type.equals("ac")) {
+            prefs.edit().putString("last_" + type, label(index)).apply();
+            IrLink.selected = remotes.optJSONObject(index);
+            startActivity(new android.content.Intent(this, RemoteActivity.class).putExtra("mode", "ir"));
+            return;
+        }
         screen = REMOTE;
         page(label(index));
         prefs.edit().putString("last_" + type, label(index)).apply();
