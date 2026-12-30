@@ -202,6 +202,11 @@ public class MainActivity extends Activity {
             b.setTextSize(22);
             full(b);
         }
+        Button bt = button("Smart TV (Bluetooth)", GREEN,
+                v -> startActivity(new android.content.Intent(this, BtActivity.class)));
+        bt.setMinHeight(dp(110));
+        bt.setTextSize(22);
+        full(bt);
         if (ir == null || !ir.hasIrEmitter()) text("Is phone mein IR blaster detect nahi hua", 14);
     }
 
